@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bot Dashboard - Dox Platform</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: #fff; min-height: 100vh; }
+
+  .navbar { background: #1a1a1a; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2a2a2a; }
+  .logo { font-size: 22px; font-weight: 700; color: #25d366; }
+  .logo span { color: #fff; }
+  .back-btn { color: #888; text-decoration: none; font-size: 14px; }
+  .back-btn:hover { color: #fff; }
+
+  .container { max-width: 600px; margin: 40px auto; padding: 0 20px; }
+
+  .status-card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+  .status-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .bot-avatar { width: 60px; height: 60px; background: #25d366; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .bot-info h2 { font-size: 22px; }
+  .bot-info p { color: #888; font-size: 14px; }
+
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  .status-badge.online { background: #0a2a0a; color: #4caf50; border: 1px solid #4caf50; }
+  .status-badge.offline { background: #2a0a0a; color: #f44336; border: 1px solid #f44336; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .info-item { background: #0f0f0f; border-radius: 10px; padding: 14px; }
+  .info-item label { color: #666; font-size: 12px; display: block; margin-bottom: 4px; }
+  .info-item span { font-size: 15px; font-weight: 600; }
+
+  .actions { display: flex; gap: 12px; margin-top: 20px; }
+  .btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-stop { background: #2a0a0a; color: #f44336; border: 1px solid #f44336; }
+  .btn-stop:hover { background: #f44336; color: #fff; }
+  .btn-restart { background: #0a1a2a; color: #2196f3; border: 1px solid #2196f3; }
+  .btn-restart:hover { background: #2196f3; color: #fff; }
+  .btn-new { background: #25d366; color: #000; }
+  .btn-new:hover { background: #1fa855; }
+
+  .user-id-box { background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 10px; padding: 14px; margin-top: 16px; }
+  .user-id-box label { color: #666; font-size: 12px; display: block; margin-bottom: 6px; }
+  .user-id-box .id-text { font-size: 12px; color: #888; word-break: break-all; }
+  .copy-btn { font-size: 12px; color: #25d366; cursor: pointer; margin-top: 6px; display: inline-block; }
+
+  .commands-card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; padding: 24px; }
+  .commands-card h3 { margin-bottom: 16px; color: #25d366; }
+  .cmd-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2a2a2a; }
+  .cmd-item:last-child { border-bottom: none; }
+  .cmd-name { color: #25d366; font-family: monospace; font-size: 14px; }
+  .cmd-desc { color: #888; font-size: 13px; }
+
+  .loading { text-align: center; padding: 60px; }
+  .spinner { width: 40px; height: 40px; border: 3px solid #333; border-top-color: #25d366; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">Dox<span>Bot</span></div>
+  <a href="/" class="back-btn">← Naya Bot Banao</a>
+</nav>
+
+<div class="container">
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p style="color:#888">Status check ho raha hai...</p>
+  </div>
+
+  <div id="content" style="display:none">
+    <div class="status-card">
+      <div class="status-header">
+        <div class="bot-avatar">🤖</div>
+        <div class="bot-info">
+          <h2 id="botNameDisplay">Bot</h2>
+          <p id="ownerDisplay">Owner: -</p>
+        </div>
+      </div>
+
+      <div id="statusBadge" class="status-badge offline">
+        <div class="dot"></div>
+        <span>Offline</span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Connected Since</label>
+          <span id="connectedAt">-</span>
+        </div>
+        <div class="info-item">
+          <label>Status</label>
+          <span id="statusText">Checking...</span>
+        </div>
+      </div>
+
+      <div class="user-id-box">
+        <label>Tumhara Bot ID (save karo!)</label>
+        <div class="id-text" id="userIdDisplay">-</div>
+        <span class="copy-btn" onclick="copyId()">📋 Copy ID</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-restart" onclick="restartBot()">🔄 Restart</button>
+        <button class="btn btn-stop" onclick="stopBot()">⏹ Stop</button>
+      </div>
+    </div>
+
+    <div class="commands-card">
+      <h3>📌 Available Commands</h3>
+      <div class="cmd-item">
+        <span class="cmd-name">!help</span>
+        <span class="cmd-desc">Sab commands dikhao</span>
+      </div>
+      <div class="cmd-item">
+        <span class="cmd-name">!ping</span>
+        <span class="cmd-desc">Bot online check karo</span>
+      </div>
+      <div class="cmd-item">
+        <span class="cmd-name">!about</span>
+        <span class="cmd-desc">Bot ki info dekho</span>
+      </div>
+      <div class="cmd-item">
+        <span class="cmd-name">!clear</span>
+        <span class="cmd-desc">Chat history clear karo</span>
+      </div>
+      <div class="cmd-item">
+        <span class="cmd-name">Normal message</span>
+        <span class="cmd-desc">AI tumhari personality se reply karega</span>
+      </div>
+    </div>
+
+    <br>
+    <button class="btn btn-new" onclick="window.location.href='/'">➕ Naya Bot Banao</button>
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const userId = params.get('userId');
+
+  document.getElementById('userIdDisplay').textContent = userId || 'Not found';
+
+  async function checkStatus() {
+    if (!userId) return;
+    try {
+      const res = await fetch(`/api/bot-status/${userId}`);
+      const data = await res.json();
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('content').style.display = 'block';
+
+      const badge = document.getElementById('statusBadge');
+      if (data.online) {
+        badge.className = 'status-badge online';
+        badge.innerHTML = '<div class="dot"></div><span>Online ✅</span>';
+        document.getElementById('statusText').textContent = 'Running';
+        document.getElementById('botNameDisplay').textContent = data.personality?.botName || 'Bot';
+        document.getElementById('ownerDisplay').textContent = 'Owner: ' + (data.personality?.ownerName || '-');
+        if (data.connectedAt) {
+          const d = new Date(data.connectedAt);
+          document.getElementById('connectedAt').textContent = d.toLocaleTimeString();
+        }
+      } else {
+        badge.className = 'status-badge offline';
+        badge.innerHTML = '<div class="dot"></div><span>Offline ❌</span>';
+        document.getElementById('statusText').textContent = 'Stopped';
+        document.getElementById('connectedAt').textContent = '-';
+      }
+    } catch (err) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('content').style.display = 'block';
+    }
+  }
+
+  async function stopBot() {
+    if (!confirm('Bot band karna chahte ho?')) return;
+    await fetch(`/api/stop-bot/${userId}`, { method: 'POST' });
+    checkStatus();
+  }
+
+  async function restartBot() {
+    document.getElementById('statusText').textContent = 'Restarting...';
+    await fetch(`/api/restart-bot/${userId}`, { method: 'POST' });
+    setTimeout(checkStatus, 3000);
+  }
+
+  function copyId() {
+    navigator.clipboard.writeText(userId).then(() => alert('ID copy ho gayi!'));
+  }
+
+  checkStatus();
+  setInterval(checkStatus, 10000); // Har 10 sec me status refresh
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dox Bot Platform</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: #fff; min-height: 100vh; }
+
+  .navbar { background: #1a1a1a; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2a2a2a; }
+  .logo { font-size: 24px; font-weight: 700; color: #25d366; }
+  .logo span { color: #fff; }
+
+  .hero { text-align: center; padding: 60px 20px 40px; }
+  .hero h1 { font-size: 42px; font-weight: 800; margin-bottom: 12px; }
+  .hero h1 span { color: #25d366; }
+  .hero p { color: #888; font-size: 18px; margin-bottom: 40px; }
+
+  .card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; padding: 32px; max-width: 500px; margin: 0 auto; }
+  .card h2 { font-size: 22px; margin-bottom: 24px; color: #25d366; }
+
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; margin-bottom: 8px; color: #aaa; font-size: 14px; }
+  .form-group input, .form-group textarea {
+    width: 100%; padding: 12px 16px; background: #0f0f0f; border: 1px solid #333;
+    border-radius: 10px; color: #fff; font-size: 15px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color: #25d366; }
+  .form-group textarea { height: 90px; resize: none; }
+
+  .upload-area {
+    border: 2px dashed #333; border-radius: 10px; padding: 30px;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .upload-area:hover { border-color: #25d366; background: #1f2f1f; }
+  .upload-area.active { border-color: #25d366; background: #1f2f1f; }
+  .upload-area .icon { font-size: 36px; margin-bottom: 8px; }
+  .upload-area p { color: #888; font-size: 14px; }
+  .upload-area .filename { color: #25d366; font-weight: 600; margin-top: 8px; }
+  #fileInput { display: none; }
+
+  .btn {
+    width: 100%; padding: 14px; background: #25d366; color: #000;
+    border: none; border-radius: 10px; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn:hover { background: #1fa855; transform: translateY(-1px); }
+  .btn:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; }
+
+  .steps { display: flex; justify-content: center; gap: 20px; padding: 40px 20px; flex-wrap: wrap; }
+  .step { text-align: center; max-width: 150px; }
+  .step .num { width: 48px; height: 48px; background: #25d366; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #000; margin: 0 auto 12px; }
+  .step p { color: #888; font-size: 13px; }
+  .step h3 { font-size: 15px; margin-bottom: 6px; }
+
+  .arrow { color: #333; font-size: 24px; align-self: center; }
+
+  .alert { padding: 14px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; display: none; }
+  .alert.error { background: #2a1010; border: 1px solid #f44; color: #f88; }
+  .alert.success { background: #102a10; border: 1px solid #4a4; color: #8f8; }
+
+  .loading { display: none; text-align: center; padding: 20px; }
+  .spinner { width: 40px; height: 40px; border: 3px solid #333; border-top-color: #25d366; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  footer { text-align: center; padding: 30px; color: #444; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">Dox<span>Bot</span></div>
+  <div style="color:#888;font-size:14px;">WhatsApp AI Platform</div>
+</nav>
+
+<div class="hero">
+  <h1>Apna <span>WhatsApp Bot</span> Banao</h1>
+  <p>creds.json upload karo, personality set karo, bot ready! 🚀</p>
+</div>
+
+<div class="steps">
+  <div class="step">
+    <div class="num">1</div>
+    <h3>Session Lo</h3>
+    <p>Pairing code se WhatsApp connect karo, creds.json download karo</p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="num">2</div>
+    <h3>Upload Karo</h3>
+    <p>creds.json file yahan upload karo</p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="num">3</div>
+    <h3>Customize Karo</h3>
+    <p>Bot ka naam aur personality set karo</p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="num">4</div>
+    <h3>Bot Ready!</h3>
+    <p>24/7 AI tumhari jagah reply karega</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🤖 Bot Banao</h2>
+
+  <div class="alert error" id="errorAlert"></div>
+  <div class="alert success" id="successAlert"></div>
+
+  <div class="form-group">
+    <label>Tumhara Naam (Owner)</label>
+    <input type="text" id="ownerName" placeholder="Jaise: Uday" maxlength="30">
+  </div>
+
+  <div class="form-group">
+    <label>Bot ka Naam</label>
+    <input type="text" id="botName" placeholder="Jaise: Dox" maxlength="30">
+  </div>
+
+  <div class="form-group">
+    <label>Bot ki Personality (optional)</label>
+    <textarea id="description" placeholder="Jaise: Main Uday hoon, coding karta hoon, casual Hindi-English me baat karta hoon, 'bhai/yaar' use karta hoon..."></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>creds.json Upload Karo</label>
+    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">📁</div>
+      <p>Click karo ya file drag karo</p>
+      <p style="font-size:12px;margin-top:4px;">Sirf creds.json allowed hai</p>
+      <div class="filename" id="filename"></div>
+    </div>
+    <input type="file" id="fileInput" accept=".json">
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p style="color:#888">Bot start ho raha hai...</p>
+  </div>
+
+  <button class="btn" id="createBtn" onclick="createBot()">🚀 Bot Start Karo</button>
+</div>
+
+<footer>
+  <p>Dox Bot Platform • WhatsApp AI Assistant</p>
+</footer>
+
+<script>
+  let selectedFile = null;
+
+  document.getElementById('fileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      selectedFile = file;
+      document.getElementById('filename').textContent = '✅ ' + file.name;
+      document.getElementById('uploadArea').classList.add('active');
+    }
+  });
+
+  // Drag and drop
+  const uploadArea = document.getElementById('uploadArea');
+  uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('active'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('active'));
+  uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file && file.name === 'creds.json') {
+      selectedFile = file;
+      document.getElementById('filename').textContent = '✅ ' + file.name;
+      document.getElementById('fileInput').files = e.dataTransfer.files;
+    } else {
+      showError('Sirf creds.json file daalo!');
+    }
+  });
+
+  function showError(msg) {
+    const el = document.getElementById('errorAlert');
+    el.textContent = '❌ ' + msg;
+    el.style.display = 'block';
+    document.getElementById('successAlert').style.display = 'none';
+  }
+
+  function showSuccess(msg) {
+    const el = document.getElementById('successAlert');
+    el.textContent = '✅ ' + msg;
+    el.style.display = 'block';
+    document.getElementById('errorAlert').style.display = 'none';
+  }
+
+  async function createBot() {
+    const ownerName = document.getElementById('ownerName').value.trim();
+    const botName = document.getElementById('botName').value.trim();
+    const description = document.getElementById('description').value.trim();
+
+    if (!ownerName) return showError('Apna naam daalo!');
+    if (!botName) return showError('Bot ka naam daalo!');
+    if (!selectedFile) return showError('creds.json file upload karo!');
+
+    const btn = document.getElementById('createBtn');
+    btn.disabled = true;
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('errorAlert').style.display = 'none';
+
+    const formData = new FormData();
+    formData.append('creds', selectedFile);
+    formData.append('ownerName', ownerName);
+    formData.append('botName', botName);
+    formData.append('description', description);
+
+    try {
+      const res = await fetch('/api/create-bot', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (data.success) {
+        showSuccess(data.message);
+        setTimeout(() => {
+          window.location.href = data.dashboardUrl;
+        }, 1500);
+      } else {
+        showError(data.error || 'Kuch galat ho gaya');
+        btn.disabled = false;
+      }
+    } catch (err) {
+      showError('Server se connect nahi ho paya');
+      btn.disabled = false;
+    }
+
+    document.getElementById('loading').style.display = 'none';
+  }
+</script>
+</body>
+</html>
